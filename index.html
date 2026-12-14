@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0D0D0E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mawaqit Plaisir" />
+  <title>Mawaqit — AMP Mosquée de Plaisir</title>
+  <style>
+    :root {
+      --bg: #0D0D0E;
+      --surface: #151517;
+      --border: rgba(255, 255, 255, 0.08);
+      --text-primary: #F5F5F7;
+      --text-secondary: #8E8E93;
+      --accent-day: #F59E0B;
+      --accent-night: #818CF8;
+      --accent-active: #38BDF8;
+    }
+
+    body.theme-light {
+      --bg: #F6F6F4;
+      --surface: #FFFFFF;
+      --border: rgba(0, 0, 0, 0.08);
+      --text-primary: #141416;
+      --text-secondary: #6E6E73;
+      --accent-day: #D97706;
+      --accent-night: #4F46E5;
+      --accent-active: #0284C7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .widget-wrapper {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-meta {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mosque-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #22C55E;
+      display: inline-block;
+    }
+
+    .status-dot.fallback {
+      background-color: #F59E0B;
+    }
+
+    .dial-container {
+      position: relative;
+      width: 330px;
+      height: 330px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.35s ease;
+    }
+
+    body.theme-light .dial-container {
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+    }
+
+    svg.dial-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .center-readout {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .next-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .countdown-time {
+      font-size: 36px;
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .next-exact {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .prayer-node {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .prayer-node:hover {
+      transform: scale(1.08);
+    }
+
+    .controls-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .btn {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover, .btn.active {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+    }
+
+    .sim-panel {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-panel.visible {
+      display: flex;
+    }
+
+    .sim-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-active);
+    }
+
+    .schedule-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 6px;
+    }
+
+    .strip-item {
+      text-align: center;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .strip-item.active {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .strip-name {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .strip-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .strip-iqama {
+      font-size: 9px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-wrapper">
+    <div class="header-meta">
+      <div class="mosque-title">AMP Mosquée de Plaisir</div>
+      <div class="sub-meta">
+        <span class="status-dot" id="syncDot"></span>
+        <span id="hijriDate">Chargement...</span>
+        <span>•</span>
+        <span id="syncLabel">Sync Mawaqit</span>
+      </div>
+    </div>
+
+    <div class="dial-container" id="dialContainer">
+      <svg class="dial-svg" viewBox="0 0 330 330" id="dialSvg">
+        <defs>
+          <linearGradient id="dayArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.25" />
+            <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#F97316" stop-opacity="0.25" />
+          </linearGradient>
+          <linearGradient id="nightArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6366F1" stop-opacity="0.25" />
+            <stop offset="50%" stop-color="#818CF8" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#6366F1" stop-opacity="0.25" />
+          </linearGradient>
+        </defs>
+
+        <!-- Ligne d'horizon -->
+        <line x1="28" y1="165" x2="302" y2="165" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4" />
+        <text x="34" y="159" font-size="8" fill="currentColor" fill-opacity="0.35" letter-spacing="0.08em">LEVER</text>
+        <text x="296" y="159" font-size="8" fill="currentColor" fill-opacity="0.35" text-anchor="end" letter-spacing="0.08em">COUCHER</text>
+
+        <!-- Orbite de fond -->
+        <circle cx="165" cy="165" r="122" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1.5" />
+
+        <!-- Arc Jour (haut) & Arc Nuit (bas) -->
+        <path id="dayArc" fill="none" stroke="url(#dayArcGrad)" stroke-width="3" stroke-linecap="round" />
+        <path id="nightArc" fill="none" stroke="url(#nightArcGrad)" stroke-width="2.5" stroke-linecap="round" />
+
+        <!-- Groupe des 6 noeuds -->
+        <g id="nodesLayer"></g>
+
+        <!-- Astre mobile (Soleil ou Lune) -->
+        <g id="celestialBody"></g>
+      </svg>
+
+      <div class="center-readout">
+        <div class="next-label" id="nextLabel">PROCHAINE PRIÈRE</div>
+        <div class="countdown-time" id="countdownText">--:--:--</div>
+        <div class="next-exact" id="nextExactText">--:--</div>
+      </div>
+    </div>
+
+    <div class="schedule-strip" id="scheduleStrip"></div>
+
+    <div class="controls-bar">
+      <button class="btn" id="themeBtn">Mode Clair</button>
+      <button class="btn" id="simToggleBtn">Simuler l'heure</button>
+      <button class="btn" id="refreshBtn">Actualiser</button>
+    </div>
+
+    <div class="sim-panel" id="simPanel">
+      <div class="sim-row">
+        <span>Simulation horaire</span>
+        <span id="simClockLabel">12:00</span>
+      </div>
+      <input type="range" id="simSlider" min="0" max="1439" value="720" />
+    </div>
+  </div>
+
+  <script>
+    const MOSQUE_SLUG = "amp-mosquee-de-plaisir";
+    const FALLBACK_DATA = {
+      hijri: "Calendrier Plaisir",
+      times: [
+        { key: "fajr", name: "Fajr", time: "07:02", iqama: "+10", icon: "crescent" },
+        { key: "shuruq", name: "Shourour", time: "08:36", iqama: "", icon: "sunrise" },
+        { key: "dhuhr", name: "Dhuhr", time: "12:47", iqama: "+10", icon: "zenith" },
+        { key: "asr", name: "Asr", time: "14:45", iqama: "+10", icon: "afternoon" },
+        { key: "maghrib", name: "Maghrib", time: "16:57", iqama: "+5", icon: "sunset" },
+        { key: "isha", name: "Isha", time: "19:00", iqama: "+10", icon: "night" }
+      ]
+    };
+
+    let schedule = JSON.parse(JSON.stringify(FALLBACK_DATA));
+    let isSimulated = false;
+    let simMinutes = 720;
+    let selectedKey = null;
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToHHMM(mins) {
+      const m = ((mins % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(m / 60)).padStart(2, "0");
+      const mm = String(Math.floor(m % 60)).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function formatHijriToday() {
+      try {
+        return new Intl.DateTimeFormat("fr-FR-u-ca-islamic", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(new Date());
+      } catch (e) {
+        return schedule.hijri;
+      }
+    }
+
+    async function fetchMawaqitLive() {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncLabel");
+      try {
+        const targetUrl = `https://mawaqit.net/fr/${MOSQUE_SLUG}`;
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+        const res = await fetch(proxyUrl);
+        if (!res.ok) throw new Error("Proxy HTTP error");
+        const payload = await res.json();
+        const html = payload.contents || "";
+        const match = html.match(/var\s+confData\s*=\s*(\{.*?\});/s);
+        if (!match) throw new Error("confData introuvable");
+        const conf = JSON.parse(match[1]);
+
+        if (conf.times && conf.times.length >= 5) {
+          const iqamas = conf.iqama || ["+10", "+10", "+10", "+5", "+10"];
+          const shuruqTime = conf.shuruq || FALLBACK_DATA.times[1].time;
+          schedule.times = [
+            { key: "fajr", name: "Fajr", time: conf.times[0], iqama: iqamas[0] || "", icon: "crescent" },
+            { key: "shuruq", name: "Shourour", time: shuruqTime, iqama: "", icon: "sunrise" },
+            { key: "dhuhr", name: "Dhuhr", time: conf.times[1], iqama: iqamas[1] || "", icon: "zenith" },
+            { key: "asr", name: "Asr", time: conf.times[2], iqama: iqamas[2] || "", icon: "afternoon" },
+            { key: "maghrib", name: "Maghrib", time: conf.times[3], iqama: iqamas[3] || "", icon: "sunset" },
+            { key: "isha", name: "Isha", time: conf.times[4], iqama: iqamas[4] || "", icon: "night" }
+          ];
+          localStorage.setItem("mawaqit_plaisir_cache", JSON.stringify(schedule.times));
+          dot.classList.remove("fallback");
+          label.textContent = "En direct • Mawaqit";
+        }
+      } catch (err) {
+        const cached = localStorage.getItem("mawaqit_plaisir_cache");
+        if (cached) {
+          schedule.times = JSON.parse(cached);
+          label.textContent = "Cache local";
+        } else {
+          label.textContent = "Horaires Plaisir";
+        }
+        dot.classList.add("fallback");
+      }
+      document.getElementById("hijriDate").textContent = formatHijriToday();
+      renderAll();
+    }
+
+    function computeAngleForMinutes(mins) {
+      const shuruqM = timeToMinutes(schedule.times[1].time);
+      const maghribM = timeToMinutes(schedule.times[4].time);
+
+      if (mins >= shuruqM && mins <= maghribM) {
+        const progress = (mins - shuruqM) / Math.max(1, maghribM - shuruqM);
+        return Math.PI + progress * Math.PI; // 180° (gauche) -> 270° (haut) -> 360° (droite)
+      } else {
+        const nightDuration = (1440 - maghribM) + shuruqM;
+        const elapsed = mins > maghribM ? (mins - maghribM) : (1440 - maghribM + mins);
+        const progress = elapsed / Math.max(1, nightDuration);
+        return progress * Math.PI; // 0° (droite) -> 90° (bas) -> 180° (gauche)
+      }
+    }
+
+    function polarToCartesian(cx, cy, r, angleRad) {
+      return {
+        x: cx + r * Math.cos(angleRad),
+        y: cy + r * Math.sin(angleRad)
+      };
+    }
+
+    function describeArc(cx, cy, r, startAngle, endAngle) {
+      const start = polarToCartesian(cx, cy, r, startAngle);
+      const end = polarToCartesian(cx, cy, r, endAngle);
+      return `M ${start.x} ${start.y} A ${r} ${r} 0 0 1 ${end.x} ${end.y}`;
+    }
+
+    function getCurrentMinutesAndSeconds() {
+      if (isSimulated) {
+        return { totalMinutes: simMinutes, seconds: 0 };
+      }
+      const now = new Date();
+      return {
+        totalMinutes: now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60,
+        seconds: now.getSeconds()
+      };
+    }
+
+    function renderAll() {
+      const cx = 165, cy = 165, r = 122;
+      document.getElementById("dayArc").setAttribute("d", describeArc(cx, cy, r, Math.PI, 2 * Math.PI));
+      document.getElementById("nightArc").setAttribute("d", describeArc(cx, cy, r, 0, Math.PI));
+
+      const { totalMinutes } = getCurrentMinutesAndSeconds();
+      const shuruqM = timeToMinutes(schedule.times[1].time);
+      const maghribM = timeToMinutes(schedule.times[4].time);
+      const isDay = totalMinutes >= shuruqM && totalMinutes <= maghribM;
+
+      // Déterminer la prochaine prière
+      let nextItem = schedule.times.find(item => timeToMinutes(item.time) > totalMinutes);
+      let isTomorrow = false;
+      if (!nextItem) {
+        nextItem = schedule.times[0];
+        isTomorrow = true;
+      }
+
+      const targetMins = timeToMinutes(nextItem.time) + (isTomorrow ? 1440 : 0);
+      const diffTotalSec = Math.max(0, Math.round((targetMins - totalMinutes) * 60));
+      const hrs = String(Math.floor(diffTotalSec / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((diffTotalSec % 3600) / 60)).padStart(2, "0");
+      const secs = String(diffTotalSec % 60).padStart(2, "0");
+
+      const activeDisplay = selectedKey
+        ? schedule.times.find(t => t.key === selectedKey)
+        : nextItem;
+
+      if (selectedKey) {
+        document.getElementById("nextLabel").textContent = activeDisplay.name.toUpperCase();
+        document.getElementById("countdownText").textContent = activeDisplay.time;
+        document.getElementById("nextExactText").textContent = activeDisplay.iqama
+          ? `Iqama ${activeDisplay.iqama} min`
+          : "Lever du soleil";
+      } else {
+        document.getElementById("nextLabel").textContent = `${nextItem.name.toUpperCase()} DANS`;
+        document.getElementById("countdownText").textContent = `${hrs}:${mins}:${secs}`;
+        document.getElementById("nextExactText").textContent = `${nextItem.time}${nextItem.iqama ? " (" + nextItem.iqama + ")" : ""}`;
+      }
+
+      // Dessiner les 6 repères
+      const nodesLayer = document.getElementById("nodesLayer");
+      nodesLayer.innerHTML = "";
+
+      schedule.times.forEach(item => {
+        const m = timeToMinutes(item.time);
+        const angle = computeAngleForMinutes(m);
+        const pos = polarToCartesian(cx, cy, r, angle);
+        const labelPos = polarToCartesian(cx, cy, r + 24, angle);
+        const isNext = item.key === nextItem.key;
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "prayer-node");
+        g.addEventListener("click", () => {
+          selectedKey = selectedKey === item.key ? null : item.key;
+          renderAll();
+        });
+
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", pos.x);
+        dot.setAttribute("cy", pos.y);
+        dot.setAttribute("r", isNext ? "6" : "4");
+        dot.setAttribute("fill", isNext ? "#38BDF8" : "currentColor");
+        dot.setAttribute("fill-opacity", isNext ? "1" : "0.45");
+
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", labelPos.x);
+        txt.setAttribute("y", labelPos.y + 3);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", isNext ? "10" : "9");
+        txt.setAttribute("font-weight", isNext ? "700" : "500");
+        txt.setAttribute("fill", isNext ? "#38BDF8" : "currentColor");
+        txt.setAttribute("fill-opacity", isNext ? "1" : "0.6");
+        txt.textContent = item.name;
+
+        g.appendChild(dot);
+        g.appendChild(txt);
+        nodesLayer.appendChild(g);
+      });
+
+      // Dessiner l'astre mobile
+      const bodyAngle = computeAngleForMinutes(totalMinutes);
+      const bodyPos = polarToCartesian(cx, cy, r, bodyAngle);
+      const celestial = document.getElementById("celestialBody");
+      if (isDay) {
+        celestial.innerHTML = `
+          <circle cx="${bodyPos.x}" cy="${bodyPos.y}" r="13" fill="#F59E0B" fill-opacity="0.22" />
+          <circle cx="${bodyPos.x}" cy="${bodyPos.y}" r="7" fill="#FBBF24" />
+        `;
+      } else {
+        celestial.innerHTML = `
+          <circle cx="${bodyPos.x}" cy="${bodyPos.y}" r="13" fill="#818CF8" fill-opacity="0.22" />
+          <circle cx="${bodyPos.x}" cy="${bodyPos.y}" r="7" fill="#A5B4FC" />
+          <circle cx="${bodyPos.x + 2.8}" cy="${bodyPos.y - 2}" r="5.5" fill="var(--surface)" />
+        `;
+      }
+
+      // Bandeau inférieur des 6 horaires
+      const strip = document.getElementById("scheduleStrip");
+      strip.innerHTML = schedule.times.map(item => {
+        const active = item.key === nextItem.key ? "active" : "";
+        return `
+          <div class="strip-item ${active}" onclick="toggleSelect('${item.key}')">
+            <div class="strip-name">${item.name}</div>
+            <div class="strip-time">${item.time}</div>
+            <div class="strip-iqama">${item.iqama || "Lever"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleSelect(key) {
+      selectedKey = selectedKey === key ? null : key;
+      renderAll();
+    }
+
+    document.getElementById("themeBtn").addEventListener("click", (e) => {
+      const isLight = document.body.classList.toggle("theme-light");
+      e.target.textContent = isLight ? "Mode Sombre" : "Mode Clair";
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", isLight ? "#F6F6F4" : "#0D0D0E");
+    });
+
+    document.getElementById("simToggleBtn").addEventListener("click", (e) => {
+      isSimulated = !isSimulated;
+      e.target.classList.toggle("active", isSimulated);
+      document.getElementById("simPanel").classList.toggle("visible", isSimulated);
+      renderAll();
+    });
+
+    document.getElementById("simSlider").addEventListener("input", (e) => {
+      simMinutes = Number(e.target.value);
+      document.getElementById("simClockLabel").textContent = minutesToHHMM(simMinutes);
+      renderAll();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      selectedKey = null;
+      fetchMawaqitLive();
+    });
+
+    document.getElementById("hijriDate").textContent = formatHijriToday();
+    fetchMawaqitLive();
+    setInterval(() => {
+      if (!isSimulated) renderAll();
+    }, 1000);
+  </script>
+</body>
+</html>
